@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中冶赛迪 · ROI 视频渲染台</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14181e; --line:#232a33; --text:#e8edf4; --dim:#8a97a8;
+    --gold:#e7b34a; --ok:#3fbf7f; --warn:#f2b544; --err:#e46f6f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 600px at 50% -10%, #1b2230 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font:15px/1.6 "Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:28px;
+  }
+  .card{
+    width:min(760px,100%); background:var(--panel); border:1px solid var(--line);
+    border-radius:16px; padding:34px 36px 30px; box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .brand{display:flex; align-items:center; gap:14px; margin-bottom:22px}
+  .logo{
+    width:44px; height:44px; border-radius:12px; flex:none;
+    background:linear-gradient(145deg,#f0c469,#c9942c); color:#20180a;
+    display:grid; place-items:center; font-weight:800; font-size:20px; letter-spacing:.5px;
+  }
+  h1{font-size:19px; margin:0; letter-spacing:.3px}
+  .sub{color:var(--dim); font-size:12.5px; margin-top:3px}
+  .status{
+    display:flex; align-items:center; gap:10px; padding:14px 16px;
+    background:#0f1319; border:1px solid var(--line); border-radius:12px; margin-bottom:22px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%; background:var(--dim); flex:none}
+  .dot.ok{background:var(--ok); box-shadow:0 0 0 4px rgba(63,191,127,.16)}
+  .dot.warn{background:var(--warn); box-shadow:0 0 0 4px rgba(242,181,68,.14)}
+  .dot.err{background:var(--err); box-shadow:0 0 0 4px rgba(228,111,111,.14)}
+  .status b{font-weight:600}
+  .hint{color:var(--dim); font-size:13px; margin-left:auto}
+  .step{
+    display:flex; gap:14px; align-items:flex-start; padding:16px 0; border-top:1px dashed var(--line);
+  }
+  .step:first-of-type{border-top:none}
+  .num{
+    width:26px;height:26px;border-radius:50%;flex:none; display:grid;place-items:center;
+    background:#1d242e; color:var(--gold); font-weight:700; font-size:13px; border:1px solid var(--line);
+  }
+  .step h3{margin:0 0 4px; font-size:14.5px; font-weight:600}
+  .step p{margin:0; color:var(--dim); font-size:13px}
+  code.k{
+    background:#0a0d11; border:1px solid var(--line); border-radius:7px;
+    padding:2px 8px; font-family:Consolas,"Cascadia Mono",monospace; font-size:12.5px; color:#f0c469;
+  }
+  .actions{margin-top:24px; display:flex; gap:12px; flex-wrap:wrap}
+  button{
+    font:inherit; font-weight:600; border-radius:10px; padding:11px 20px; cursor:pointer;
+    border:1px solid var(--line); background:#1b222c; color:var(--text);
+  }
+  button.primary{background:linear-gradient(145deg,#f0c469,#cf9a2f); color:#1d1608; border-color:#e0b25a}
+  button:disabled{opacity:.5; cursor:not-allowed}
+  .foot{margin-top:20px; color:#5f6b7b; font-size:12px; display:flex; gap:16px; flex-wrap:wrap}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="logo">R</div>
+      <div>
+        <h1>中冶赛迪 · ROI 视频渲染台</h1>
+        <div class="sub">本地引擎推理 · 产物写在同目录 outputs\</div>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <b id="stateText">正在检测本地引擎…</b>
+      <span class="hint" id="detail"></span>
+    </div>
+
+    <div class="step">
+      <div class="num">1</div>
+      <div>
+        <h3>双击文件夹里的 <code class="k">① 点我启动.cmd</code></h3>
+        <p>会打开一个黑色命令行窗口并常驻，它就是推理引擎。窗口别关，关了服务就停。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div>
+        <h3>浏览器会自动打开渲染台</h3>
+        <p>引擎起来后本页也会自动跳过去，不用手动刷新。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div>
+        <h3>选视频 → 选品牌 → 选 ROI 配置 → 开始渲染</h3>
+        <p>ROI 配置（JSON）可以随时在这里上传覆盖，两份品牌各自独立保存。</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="goBtn" disabled>引擎未就绪</button>
+      <button id="retryBtn">立即重试</button>
+    </div>
+
+    <div class="foot">
+      <span id="footRoot"></span>
+      <span id="footPort">引擎地址 <code class="k">http://127.0.0.1:8765/</code></span>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const ORIGIN = "http://127.0.0.1:8765";
+  const dot = document.getElementById("dot");
+  const stateText = document.getElementById("stateText");
+  const detail = document.getElementById("detail");
+  const goBtn = document.getElementById("goBtn");
+  const retryBtn = document.getElementById("retryBtn");
+  const footRoot = document.getElementById("footRoot");
+  let ready = false, timer = null, countdown = 0;
+
+  function setState(kind, text, hint) {
+    dot.className = "dot" + (kind ? " " + kind : "");
+    stateText.textContent = text;
+    detail.textContent = hint || "";
+  }
+
+  async function probe() {
+    const ctrl = new AbortController();
+    const abort = setTimeout(() => ctrl.abort(), 1500);
+    try {
+      const res = await fetch(ORIGIN + "/api/state", { signal: ctrl.signal, cache: "no-store" });
+      const data = await res.json();
+      clearTimeout(abort);
+      if (!data || !data.ok) throw new Error("bad payload");
+      const jb = (data.brands || []).find((b) => b.id === "jianbang");
+      const bx = (data.brands || []).find((b) => b.id === "binxin");
+      footRoot.textContent = "引擎目录 " + (data.root || "-");
+      if (!ready) {
+        ready = true;
+        setState("ok", "本地引擎已就绪", "正在进入渲染台…");
+        goBtn.disabled = false;
+        startCountdown();
+      }
+      detail.textContent = `建邦 ${jb ? jb.configs.length : 0} 套配置 / 镔鑫 ${bx ? bx.configs.length : 0} 套配置`;
+    } catch (err) {
+      if (!ready) {
+        setState("warn", "本地引擎还没有启动", "按上面第 1 步双击启动文件");
+        goBtn.disabled = true;
+        goBtn.textContent = "引擎未就绪";
+      }
+    }
+  }
+
+  function startCountdown() {
+    if (timer) return;
+    countdown = 2;
+    goBtn.textContent = `进入渲染台（${countdown}）`;
+    timer = setInterval(() => {
+      countdown -= 1;
+      if (countdown <= 0) {
+        clearInterval(timer); timer = null;
+        location.replace(ORIGIN + "/");
+        return;
+      }
+      goBtn.textContent = `进入渲染台（${countdown}）`;
+    }, 1000);
+  }
+
+  goBtn.addEventListener("click", () => location.replace(ORIGIN + "/"));
+  retryBtn.addEventListener("click", probe);
+
+  probe();
+  setInterval(probe, 2000);
+  window.addEventListener("focus", probe);
+})();
+</script>
+</body>
+</html>

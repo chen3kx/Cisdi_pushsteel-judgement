@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>中冶赛迪 · ROI 视频渲染台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0b0f14; --bg2:#111823; --panel:#131c27; --panel2:#0f1620;
+    --line:#1f2c3b; --line2:#2a3b4f;
+    --text:#e6edf5; --muted:#8ea1b6; --dim:#63798f;
+    --accent:#f2b544; --accent-soft:rgba(242,181,68,.14);
+    --ok:#35cf8a; --warn:#f2b544; --err:#ff6b6b; --info:#5cc8ff;
+    --radius:14px;
+    --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(242,181,68,.10), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, rgba(92,200,255,.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font:14px/1.55 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  }
+  body[data-brand="binxin"]{--accent:#4fd1c5;--accent-soft:rgba(79,209,197,.14)}
+  a{color:var(--accent);text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#22303f;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- 顶栏 ---------- */
+  header{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;gap:18px;
+    padding:14px 22px;
+    background:linear-gradient(180deg,rgba(9,13,18,.96),rgba(9,13,18,.72));
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brandmark{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+    background:linear-gradient(145deg,var(--accent),#8a5d10);
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 8px 22px -10px var(--accent);
+    display:grid;place-items:center;font-weight:800;color:#10161e;
+  }
+  .brandmark h1{font-size:15px;line-height:1.2;margin:0;letter-spacing:.3px}
+  .brandmark p{margin:2px 0 0;font-size:11.5px;color:var(--dim)}
+  .segmented{
+    display:inline-flex;padding:3px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2);
+  }
+  .segmented button{
+    border:0;background:transparent;padding:7px 20px;border-radius:9px;
+    color:var(--muted);font-weight:600;letter-spacing:.5px;transition:.18s;
+  }
+  .segmented button.active{background:var(--accent);color:#0b0f14;box-shadow:0 6px 18px -8px var(--accent)}
+  .topspacer{flex:1}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 11px;border-radius:999px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--muted);font-size:12px;white-space:nowrap;
+  }
+  .chip b{color:var(--text);font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+  /* ---------- 布局 ---------- */
+  main{
+    display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);
+    gap:18px;padding:18px 22px 40px;align-items:start;
+  }
+  @media (max-width:1100px){ main{grid-template-columns:1fr} }
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;box-shadow:0 18px 40px -34px #000;
+  }
+  .card > h2{
+    display:flex;align-items:center;gap:9px;margin:0 0 12px;
+    font-size:12.5px;letter-spacing:.6px;color:var(--muted);
+    text-transform:uppercase;font-weight:700;
+  }
+  .card > h2 .num{
+    width:19px;height:19px;border-radius:6px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:11px;
+  }
+  .card > h2 .hint{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;color:var(--dim);font-size:11.5px}
+
+  label.field{display:block;font-size:12px;color:var(--dim);margin:0 0 6px}
+  select,input[type=text]{
+    width:100%;padding:9px 11px;border-radius:10px;
+    background:#0a1119;border:1px solid var(--line2);color:var(--text);
+    outline:none;transition:.15s;
+  }
+  select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{min-width:0}
+  .btn{
+    padding:9px 14px;border-radius:10px;border:1px solid var(--line2);
+    background:#14202c;color:var(--text);font-weight:600;transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{
+    background:linear-gradient(180deg,var(--accent),#c78f22);border-color:transparent;color:#101720;
+    box-shadow:0 12px 26px -14px var(--accent);
+  }
+  body[data-brand="binxin"] .btn.primary{background:linear-gradient(180deg,var(--accent),#2c9e93);color:#04211f}
+  .btn.primary:hover{filter:brightness(1.06);color:#101720}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn.danger:hover{border-color:var(--err);color:var(--err)}
+
+  .drop{
+    border:1.5px dashed var(--line2);border-radius:12px;padding:18px 14px;text-align:center;
+    color:var(--muted);background:rgba(255,255,255,.012);transition:.18s;cursor:pointer;
+  }
+  .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+  .drop b{color:var(--text)}
+  .drop small{display:block;color:var(--dim);margin-top:5px;font-size:11.5px}
+  .videometa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tag{
+    font-size:11.5px;padding:3px 8px;border-radius:7px;background:#0c141d;
+    border:1px solid var(--line);color:var(--muted);
+  }
+  .tag b{color:var(--text);font-weight:600}
+  .tag.warn{border-color:rgba(242,181,68,.5);color:var(--warn)}
+  .tag.ok{border-color:rgba(53,207,138,.45);color:var(--ok)}
+
+  .configbar{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .configmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .actionrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+  .checkline{display:flex;align-items:flex-start;gap:9px;margin:8px 0;color:var(--muted);font-size:12.5px;cursor:pointer}
+  .checkline input{margin:3px 0 0;accent-color:var(--accent);width:15px;height:15px}
+  .checkline b{color:var(--text);font-weight:600}
+
+  .note{
+    margin-top:10px;padding:9px 11px;border-radius:9px;font-size:11.5px;color:var(--dim);
+    background:#0a1119;border:1px solid var(--line);
+  }
+  .note code{font-family:var(--mono);color:var(--muted)}
+
+  /* ---------- 右列 ---------- */
+  .previewwrap{
+    position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+    background:#05090d;min-height:220px;display:grid;place-items:center;
+  }
+  .previewwrap img{display:block;width:100%;height:auto}
+  .previewwrap .empty{color:var(--dim);font-size:12.5px;padding:44px 20px;text-align:center}
+  .previewbadge{
+    position:absolute;left:10px;top:10px;font-size:11px;padding:4px 9px;border-radius:7px;
+    background:rgba(6,10,14,.78);border:1px solid var(--line2);color:var(--muted);
+  }
+
+  .progresshead{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+  .progresshead .stage{font-weight:700;font-size:13px}
+  .progresshead .pct{margin-left:auto;font-family:var(--mono);color:var(--accent);font-size:13px}
+  .bar{height:9px;border-radius:99px;background:#0a1119;border:1px solid var(--line);overflow:hidden}
+  .bar > i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),#fff3d0);
+    transition:width .4s ease;
+  }
+  body[data-brand="binxin"] .bar > i{background:linear-gradient(90deg,var(--accent),#d9fffb)}
+  .bar.indet > i{width:32%!important;animation:slide 1.3s infinite ease-in-out}
+  @keyframes slide{0%{margin-left:-32%}100%{margin-left:100%}}
+
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+  .kv div{background:#0a1119;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .kv span{display:block;font-size:11px;color:var(--dim)}
+  .kv b{font-size:15px;font-family:var(--mono);font-weight:600}
+
+  .resultgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+  @media (max-width:920px){ .resultgrid{grid-template-columns:1fr} }
+  video{width:100%;border-radius:11px;border:1px solid var(--line);background:#000;display:block}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  td{font-family:var(--mono);color:var(--muted)}
+  td.ev-arrive{color:var(--ok);font-weight:600}
+  td.ev-clear{color:var(--dim)}
+  .tablewrap{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+
+  .dl{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .dl a{
+    padding:7px 11px;border-radius:9px;border:1px solid var(--line2);background:#0e1822;
+    color:var(--muted);font-size:12px;
+  }
+  .dl a:hover{border-color:var(--accent);color:var(--accent)}
+
+  pre.log{
+    margin:10px 0 0;padding:11px;border-radius:10px;background:#070c12;border:1px solid var(--line);
+    max-height:230px;overflow:auto;font-family:var(--mono);font-size:11.5px;line-height:1.5;
+    color:#9fb3c8;white-space:pre-wrap;word-break:break-all;
+  }
+  pre.log .warn{color:var(--warn)}
+
+  .joblist{display:flex;flex-direction:column;gap:6px}
+  .jobitem{
+    display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;
+    border:1px solid var(--line);background:#0a1119;font-size:12px;cursor:pointer;
+  }
+  .jobitem:hover{border-color:var(--accent)}
+  .jobitem .dotm{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:0 0 auto}
+  .jobitem[data-status="running"] .dotm{background:var(--info);box-shadow:0 0 8px var(--info)}
+  .jobitem[data-status="done"] .dotm{background:var(--ok)}
+  .jobitem[data-status="failed"] .dotm{background:var(--err)}
+  .jobitem .meta{color:var(--dim);font-family:var(--mono);font-size:11px;margin-left:auto;white-space:nowrap}
+
+  /* ---------- 弹层 ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:80;display:none;place-items:center;
+    background:rgba(4,7,10,.72);backdrop-filter:blur(3px);padding:22px;
+  }
+  .modal.open{display:grid}
+  .modal .sheet{
+    width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;
+    background:var(--panel);border:1px solid var(--line2);border-radius:16px;
+    box-shadow:0 40px 90px -40px #000;overflow:hidden;
+  }
+  .modal .head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .modal .head h3{margin:0;font-size:14px}
+  .modal .head .path{color:var(--dim);font-size:11.5px;font-family:var(--mono)}
+  .modal .body{padding:14px 16px;overflow:auto}
+  .modal textarea{
+    width:100%;height:52vh;resize:vertical;padding:12px;border-radius:10px;
+    background:#070c12;border:1px solid var(--line2);color:#cfe0f0;
+    font-family:var(--mono);font-size:12px;line-height:1.5;outline:none;
+  }
+  .modal textarea:focus{border-color:var(--accent)}
+  .modal .foot{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .modal .foot .grow{flex:1;min-width:160px}
+  .validate{font-size:11.5px;color:var(--dim)}
+  .validate.ok{color:var(--ok)}
+  .validate.bad{color:var(--err)}
+
+  .toast{
+    position:fixed;right:20px;bottom:20px;z-index:120;display:flex;flex-direction:column;gap:8px;
+  }
+  .toast .t{
+    padding:10px 14px;border-radius:10px;background:#13202c;border:1px solid var(--line2);
+    box-shadow:0 20px 40px -26px #000;font-size:12.5px;color:var(--text);
+    animation:pop .2s ease;
+  }
+  .toast .t.err{border-color:var(--err);color:#ffd5d5}
+  .toast .t.ok{border-color:var(--ok)}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body data-brand="jianbang">
+
+<header>
+  <div class="brandmark">
+    <div class="logo">R</div>
+    <div>
+      <h1>中冶赛迪 · ROI 视频渲染台</h1>
+      <p id="subtitle">本地离线推理 · ONNX 分割 + ROI 到位判定</p>
+    </div>
+  </div>
+  <div class="segmented" id="brandSeg">
+    <button data-brand-id="jianbang" class="active">建邦</button>
+    <button data-brand-id="binxin">镔鑫</button>
+  </div>
+  <div class="topspacer"></div>
+  <div class="chip"><span class="dot"></span><span id="srvState">服务已连接</span></div>
+  <div class="chip">GPU <b id="gpuName">CUDA / CPU</b></div>
+</header>
+
+<main>
+  <!-- ================= 左列 ================= -->
+  <div class="col">
+    <section class="card">
+      <h2><span class="num">1</span>视频源
+        <span class="hint" id="brandHint"></span>
+      </h2>
+
+      <div class="drop" id="drop">
+        <b>拖入视频文件</b> 或点击选择
+        <small>支持 mp4 / avi / mov / mkv；上传后可反复用不同 ROI 配置渲染</small>
+        <input type="file" id="fileVideo" accept="video/*" hidden>
+      </div>
+      <div class="bar indet" id="uploadBar" style="display:none;margin-top:10px"><i></i></div>
+      <div class="validate" id="uploadState" style="margin-top:8px"></div>
+
+      <div style="margin-top:12px">
+        <label class="field">或选择已有视频</label>
+        <select id="videoSelect"></select>
+      </div>
+      <div class="videometa" id="videoMeta"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span>ROI 配置 JSON
+        <span class="hint">每个品牌独立保存，随时上传覆盖</span>
+      </h2>
+      <div class="configbar">
+        <select id="configSelect"></select>
+        <button class="btn sm ghost" id="btnRefresh" title="重新扫描配置目录">刷新</button>
+      </div>
+      <div class="configmeta" id="configMeta"></div>
+      <div class="actionrow">
+        <button class="btn sm" id="btnUploadCfg">上传 JSON</button>
+        <button class="btn sm" id="btnEditCfg">查看 / 编辑</button>
+        <button class="btn sm ghost" id="btnDownloadCfg">下载</button>
+        <button class="btn sm ghost danger" id="btnDeleteCfg">删除</button>
+        <input type="file" id="fileCfg" accept=".json,application/json" hidden>
+      </div>
+      <div class="note" id="cfgNote">参数（conf / overlap / 到位帧数 / ROI 折线）全部取自该 JSON；改参数就是改这份文件。</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span>模型与选项</h2>
+      <label class="field">ONNX 分割模型</label>
+      <div class="row">
+        <select id="modelSelect" style="flex:1"></select>
+        <button class="btn sm ghost" id="btnUploadModel" title="上传 .onnx 到该品牌模型库">上传</button>
+        <input type="file" id="fileModel" accept=".onnx" hidden>
+      </div>
+
+      <label class="checkline"><input type="checkbox" id="optVideo" checked>
+        <span>输出标注视频 <b>annotated.mp4</b>（原分辨率，mp4v）</span></label>
+      <label class="checkline"><input type="checkbox" id="optPreview" checked>
+        <span>渲染后生成 <b>preview.webm</b>（960 宽 / 12fps，网页内可直接播放；体积约为成片的 1/5，不需要可关闭）</span></label>
+      <div class="note">渲染耗时与视频长度、显卡相关；同一时刻只跑一个作业，其余排队。</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">4</span>开始渲染</h2>
+      <button class="btn primary" id="btnRender" style="width:100%;padding:12px">开始渲染</button>
+      <div class="note" id="renderNote">选择视频 + ROI 配置 + 模型后开始。</div>
+    </section>
+
+    <section class="card">
+      <h2>最近作业</h2>
+      <div class="joblist" id="jobList"></div>
+    </section>
+  </div>
+
+  <!-- ================= 右列 ================= -->
+  <div class="col">
+    <section class="card">
+      <h2>ROI 叠加预览
+        <span class="hint">取视频首帧核对机位与 ROI 是否匹配</span>
+      </h2>
+      <div class="previewwrap" id="previewWrap">
+        <div class="empty">选择配置后显示 ROI 几何</div>
+        <img id="previewImg" alt="ROI 预览" style="display:none">
+        <div class="previewbadge" id="previewBadge">—</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>渲染作业</h2>
+      <div class="progresshead">
+        <span class="stage" id="jobStage">空闲</span>
+        <span class="pct" id="jobPct">0%</span>
+      </div>
+      <div class="bar" id="jobBar"><i></i></div>
+      <div class="kv">
+        <div><span>已处理帧</span><b id="kvFrames">0 / 0</b></div>
+        <div><span>已用时间</span><b id="kvElapsed">0s</b></div>
+        <div><span>事件数</span><b id="kvEvents">0</b></div>
+        <div><span>作业 ID</span><b id="kvJobId" style="font-size:11.5px">—</b></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm ghost" id="btnCancel" disabled>取消作业</button>
+        <button class="btn sm ghost" id="btnOpenLog">查看日志</button>
+      </div>
+      <pre class="log" id="jobLog" style="display:none"></pre>
+    </section>
+
+    <section class="card" id="resultCard" style="display:none">
+      <h2>结果
+        <span class="hint" id="resultHint"></span>
+      </h2>
+      <div class="resultgrid">
+        <div>
+          <div id="playerWrap"></div>
+          <div class="dl" id="downloads"></div>
+        </div>
+        <div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>时间</th><th>帧</th><th>流</th><th>事件</th></tr></thead>
+              <tbody id="eventBody"></tbody>
+            </table>
+          </div>
+          <div class="note" id="resultNote"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ============ JSON 编辑弹层 ============ -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="head">
+      <h3 id="modalTitle">编辑 ROI 配置</h3>
+      <span class="path" id="modalPath"></span>
+      <div style="flex:1"></div>
+      <button class="btn sm ghost" id="modalClose">关闭</button>
+    </div>
+    <div class="body">
+      <div class="row" style="margin-bottom:8px">
+        <span class="validate" id="modalValidate"></span>
+        <div style="flex:1"></div>
+        <button class="btn sm ghost" id="modalFormat">格式化</button>
+      </div>
+      <textarea id="modalText" spellcheck="false"></textarea>
+    </div>
+    <div class="foot">
+      <label class="field" style="margin:0;flex:0 0 auto">保存为</label>
+      <input type="text" id="modalName" class="grow" placeholder="配置名（不含 .json）">
+      <button class="btn sm ghost" id="modalSaveAs">另存为新配置</button>
+      <button class="btn sm primary" id="modalSave">保存并更新</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const S = {
+  brand: "jianbang",
+  brands: {},          // id -> {label, hint, dir, configs, models, defaultModel}
+  videos: [],
+  videoId: null,
+  videoInfo: null,
+  configName: null,
+  model: null,
+  job: null,
+  polling: null,
+  logOpen: false,
+};
+
+const $ = (id) => document.getElementById(id);
+const fmtBytes = (n) => {
+  if (!n && n !== 0) return "—";
+  const u = ["B", "KB", "MB", "GB", "TB"];
+  let i = 0, v = n;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toFixed(v >= 10 || i === 0 ? 0 : 1) + " " + u[i];
+};
+const fmtTime = (ts) => {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000);
+  const p = (x) => String(x).padStart(2, "0");
+  return `${d.getMonth() + 1}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg, kind) {
+  const el = document.createElement("div");
+  el.className = "t " + (kind || "");
+  el.textContent = msg;
+  $("toast").appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, 2600);
+  setTimeout(() => el.remove(), 3000);
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = {ok:false, error:text}; }
+  if (!res.ok || (data && data.ok === false)) {
+    throw new Error((data && data.error) || ("HTTP " + res.status));
+  }
+  return data;
+}
+
+/* ------------------------------ 状态加载 ------------------------------ */
+async function loadState(keepSelection) {
+  const data = await api("/api/state");
+  S.brands = {};
+  data.brands.forEach((b) => { S.brands[b.id] = b; });
+  S.videos = data.videos || [];
+  renderVideoOptions();
+  await switchBrand(S.brand, keepSelection);
+  renderJobList(data.jobs || []);
+  const gpuOK = (data.brands || []).length > 0;
+  $("srvState").textContent = "服务已连接";
+  const provs = (data.providers || []).filter((p) => !/^CPU/.test(p));
+  const short = provs.length ? provs.map((p) => p.replace("ExecutionProvider", "")).join(" / ") : "CPU";
+  $("gpuName").textContent = short;
+  $("subtitle").textContent = "本地离线推理 · 输出目录 " + (data.root || "");
+}
+
+async function switchBrand(brand, keepSelection) {
+  S.brand = brand;
+  document.body.dataset.brand = brand;
+  document.querySelectorAll("#brandSeg button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.brandId === brand);
+  });
+  const info = S.brands[brand];
+  if (!info) return;
+  $("brandHint").textContent = info.hint;
+
+  // 配置下拉
+  const sel = $("configSelect");
+  const prev = keepSelection ? S.configName : null;
+  sel.innerHTML = "";
+  if (!info.configs.length) {
+    sel.innerHTML = '<option value="">（该品牌暂无配置，请上传 JSON）</option>';
+    S.configName = null;
+  } else {
+    info.configs.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.name;
+      const bits = [c.camera, "F " + c.fluids, "conf " + c.conf, c.valid ? (c.roi_count + " ROI") : "无效"];
+      opt.textContent = c.name + "  ·  " + bits.filter((x) => x && x !== "—").join(" · ");
+      sel.appendChild(opt);
+    });
+    const names = info.configs.map((c) => c.name);
+    S.configName = prev && names.includes(prev) ? prev : pickSmartConfig(info);
+    sel.value = S.configName;
+  }
+
+  // 模型下拉
+  const msel = $("modelSelect");
+  msel.innerHTML = "";
+  info.models.forEach((m) => {
+    const opt = document.createElement("option");
+    opt.value = m.name;
+    opt.textContent = m.name + "  ·  " + fmtBytes(m.size) + (m.source === "网页上传" ? " · 上传" : "");
+    msel.appendChild(opt);
+  });
+  S.model = info.models.some((m) => m.name === info.defaultModel)
+    ? info.defaultModel
+    : (info.models[0] ? info.models[0].name : "");
+  msel.value = S.model;
+
+  onConfigChange(true);
+  renderConfigMeta();
+}
+
+function pickSmartConfig(info) {
+  // 若当前视频名里带 2/3 前缀线索则优先匹配，否则取第一个
+  const v = currentVideo();
+  if (v) {
+    for (const c of info.configs) {
+      if (v.name.includes(c.name)) return c.name;
+    }
+  }
+  return info.configs[0].name;
+}
+
+function currentVideo() {
+  return S.videos.find((v) => v.id === S.videoId) || null;
+}
+
+function renderVideoOptions() {
+  const sel = $("videoSelect");
+  sel.innerHTML = "";
+  if (!S.videos.length) {
+    sel.innerHTML = '<option value="">（暂无视频，请上传）</option>';
+    S.videoId = null;
+    return;
+  }
+  const opt0 = document.createElement("option");
+  opt0.value = "";
+  opt0.textContent = "（请选择视频）";
+  sel.appendChild(opt0);
+  S.videos.forEach((v) => {
+    const opt = document.createElement("option");
+    opt.value = v.id;
+    opt.textContent = `${v.source} · ${v.name} · ${fmtBytes(v.size)}`;
+    sel.appendChild(opt);
+  });
+  if (S.videoId && S.videos.some((v) => v.id === S.videoId)) {
+    sel.value = S.videoId;
+  } else {
+    S.videoId = null;
+    sel.value = "";
+  }
+  renderVideoMeta();
+}
+
+function renderVideoMeta() {
+  const v = currentVideo();
+  const box = $("videoMeta");
+  box.innerHTML = "";
+  if (!v) {
+    box.innerHTML = '<span class="tag">未选择视频</span>';
+    return;
+  }
+  const info = S.videoInfo;
+  box.innerHTML = [
+    `<span class="tag"><b>${esc(v.name)}</b></span>`,
+    `<span class="tag">${fmtBytes(v.size)}</span>`,
+    info && info.width ? `<span class="tag">${info.width}×${info.height}</span>` : "",
+    info && info.fps ? `<span class="tag">${info.fps.toFixed(2)} fps</span>` : "",
+    info && info.duration ? `<span class="tag">${info.duration.toFixed(1)} s / ${info.frames} 帧</span>` : "",
+  ].filter(Boolean).join("");
+}
+
+async function selectVideo(id) {
+  S.videoId = id || null;
+  S.videoInfo = null;
+  renderVideoMeta();
+  if (S.videoId) {
+    try {
+      const data = await api("/api/probe?video=" + encodeURIComponent(S.videoId));
+      S.videoInfo = data.info;
+      renderVideoMeta();
+      renderConfigMeta();
+      updateRenderNote();
+    } catch (e) { /* 探测失败不阻塞 */ }
+  }
+  refreshPreview();
+}
+
+function updateRenderNote() {
+  const info = S.brands[S.brand];
+  const meta = info && info.configs.find((c) => c.name === S.configName);
+  const el = $("renderNote");
+  const ev = S.brand === "jianbang" ? "PUSH_STEEL / PUSH_CLEARED" : "ARRIVED / LEFT";
+  if (frameMismatch(meta)) {
+    el.style.borderColor = "rgba(242,181,68,.6)";
+    el.innerHTML = `<b style="color:var(--warn)">注意</b>：ROI 画幅 ${meta.frame[0]}×${meta.frame[1]} 与视频
+      ${S.videoInfo.width}×${S.videoInfo.height} 不一致，可能出现假到位；确认机位后再跑。`;
+  } else {
+    el.style.borderColor = "";
+    el.innerHTML = `就绪即开始：事件口径 <code>${ev}</code>，每帧证据写入 frames.jsonl。`;
+  }
+}
+
+/* ------------------------------ 配置 ------------------------------ */
+function renderConfigMeta() {
+  const info = S.brands[S.brand];
+  const meta = info && info.configs.find((c) => c.name === S.configName);
+  const box = $("configMeta");
+  box.innerHTML = "";
+  if (!meta) {
+    box.innerHTML = '<span class="tag warn">未选择配置</span>';
+    $("cfgNote").textContent = "上传一份 ROI JSON（含 algorithmParamList 与 roiInfoSetExt）即可开始。";
+    return;
+  }
+  if (meta.error) {
+    box.innerHTML = `<span class="tag warn">${esc(meta.error)}</span>`;
+    return;
+  }
+  box.innerHTML = [
+    `<span class="tag">camera <b>${esc(meta.camera)}</b></span>`,
+    `<span class="tag">流 <b>${esc(meta.fluids)}</b></span>`,
+    `<span class="tag">conf <b>${esc(meta.conf)}</b></span>`,
+    `<span class="tag">overlap <b>${esc(meta.overlap)}</b></span>`,
+    `<span class="tag">到位帧 <b>${esc(meta.place)}</b></span>`,
+    `<span class="tag">${meta.roi_count} ROI / ${meta.line_count} 线</span>`,
+    meta.frame ? `<span class="tag">ROI 画幅 <b>${meta.frame[0]}×${meta.frame[1]}</b></span>` : "",
+    `<span class="tag">${fmtBytes(meta.size)} · ${fmtTime(meta.mtime)}</span>`,
+    meta.valid ? "" : '<span class="tag warn">缺少 roi_N 多边形</span>',
+    frameMismatch(meta) ? '<span class="tag warn">ROI 画幅与视频分辨率不一致，核对机位</span>' : "",
+  ].filter(Boolean).join("");
+  const ev = S.brand === "jianbang" ? "PUSH_STEEL / PUSH_CLEARED" : "ARRIVED / LEFT";
+  $("cfgNote").innerHTML = `参数全部取自该 JSON（conf、overlap、到位帧数、ROI 折线与到位线）。事件口径：<code>${ev}</code>。`;
+}
+
+function frameMismatch(meta) {
+  const info = S.videoInfo;
+  if (!info || !meta || !meta.frame) return false;
+  const [rw, rh] = meta.frame;
+  const tol = (a, b) => Math.abs(a - b) / Math.max(a, b) > 0.05;
+  return tol(rw, info.width) || tol(rh, info.height);
+}
+
+function onConfigChange(silent) {
+  S.configName = $("configSelect").value || null;
+  const info = S.brands[S.brand];
+  if (info && S.configName && !S.model) {
+    S.model = info.defaultModel;
+    $("modelSelect").value = S.model;
+  }
+  renderConfigMeta();
+  updateRenderNote();
+  if (!silent) refreshPreview();
+}
+
+async function refreshPreview() {
+  const wrap = $("previewWrap");
+  const img = $("previewImg");
+  if (!S.configName) {
+    img.style.display = "none";
+    wrap.querySelector(".empty").style.display = "block";
+    $("previewBadge").textContent = "—";
+    return;
+  }
+  const badge = $("previewBadge");
+  badge.textContent = "加载中…";
+  const url = `/api/preview.jpg?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(S.configName)}`
+    + (S.videoId ? `&video=${encodeURIComponent(S.videoId)}` : "") + `&t=${Date.now()}`;
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    img.style.display = "block";
+    wrap.querySelector(".empty").style.display = "none";
+    badge.textContent = `${S.brand === "jianbang" ? "建邦" : "镔鑫"} · ${S.configName}` + (S.videoId ? " · 视频首帧" : " · 黑底画布");
+  } catch (e) {
+    img.style.display = "none";
+    wrap.querySelector(".empty").style.display = "block";
+    badge.textContent = "预览失败";
+  }
+}
+
+/* ------------------------------ 上传 ------------------------------ */
+function uploadWithProgress(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      let data = null;
+      try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok !== false) resolve(data);
+      else reject(new Error((data && data.error) || ("上传失败 HTTP " + xhr.status)));
+    };
+    xhr.onerror = () => reject(new Error("网络错误"));
+    xhr.send(file);
+  });
+}
+
+async function handleVideoFile(file) {
+  if (!file) return;
+  const bar = $("uploadBar");
+  const state = $("uploadState");
+  bar.style.display = "block";
+  state.className = "validate";
+  state.textContent = `上传中 ${esc(file.name)} …`;
+  try {
+    const data = await uploadWithProgress(
+      "/api/videos/upload?name=" + encodeURIComponent(file.name), file,
+      (p) => { state.textContent = `上传中 ${(p * 100).toFixed(0)}%  ·  ${esc(file.name)}`; });
+    state.className = "validate ok";
+    state.textContent = `已上传：${file.name}`;
+    await loadState(true);
+    if (data.video) {
+      S.videoId = data.video.id;
+      $("videoSelect").value = S.videoId;
+      S.videoInfo = data.info;
+      renderVideoMeta();
+      refreshPreview();
+    }
+    toast("视频已加入素材库", "ok");
+  } catch (e) {
+    state.className = "validate bad";
+    state.textContent = "上传失败：" + e.message;
+    toast("视频上传失败：" + e.message, "err");
+  } finally {
+    bar.style.display = "none";
+    $("fileVideo").value = "";
+  }
+}
+
+async function handleConfigFile(file) {
+  if (!file) return;
+  const name = (file.name || "config.json").replace(/\.json$/i, "");
+  try {
+    const text = await file.text();
+    const data = await api(`/api/configs/upload?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(name)}`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: text,
+    });
+    await reloadBrands();
+    S.configName = data.config.name;
+    $("configSelect").value = S.configName;
+    onConfigChange(true);
+    refreshPreview();
+    toast(`配置 ${S.configName} 已更新`, "ok");
+  } catch (e) {
+    toast("配置上传失败：" + e.message, "err");
+  } finally {
+    $("fileCfg").value = "";
+  }
+}
+
+async function reloadBrands() {
+  const data = await api("/api/state");
+  S.brands = {};
+  data.brands.forEach((b) => { S.brands[b.id] = b; });
+  S.videos = data.videos || [];
+  renderVideoOptions();
+  renderJobList(data.jobs || []);
+  await switchBrand(S.brand, true);
+}
+
+/* ------------------------------ 编辑器 ------------------------------ */
+let modalLoaded = null;
+
+async function openEditor() {
+  if (!S.configName) { toast("先选择一个配置", "err"); return; }
+  try {
+    const data = await api(`/api/config?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(S.configName)}`);
+    modalLoaded = data;
+    $("modalTitle").textContent = "编辑 ROI 配置 · " + S.configName;
+    $("modalPath").textContent = `${S.brands[S.brand].label} / configs/${S.configName}.json`;
+    $("modalText").value = data.pretty;
+    $("modalName").value = S.configName;
+    $("modal").classList.add("open");
+    validateModal();
+  } catch (e) {
+    toast("读取配置失败：" + e.message, "err");
+  }
+}
+
+function validateModal() {
+  const text = $("modalText").value;
+  const v = $("modalValidate");
+  try {
+    const parsed = JSON.parse(text);
+    const root = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    const items = (root && (root.roiInfoSetExt || root.roiInfoVOList)) || [];
+    const rois = items.filter((i) => String(i.shapeType || "").toUpperCase() === "POLYGON" && String(i.name || "").startsWith("roi_"));
+    const params = (root && (root.algorithmParamList || root.algorithmParamPOList)) || [];
+    const okShape = rois.length > 0 && params.length > 0;
+    v.className = "validate " + (okShape ? "ok" : "bad");
+    v.textContent = `JSON 合法 · ${(text.length / 1024).toFixed(1)} KB · roi_N 多边形 ${rois.length} 个 · 参数 ${params.length} 项`
+      + (okShape ? "" : " · 缺少 roi_N 或参数表");
+    return okShape;
+  } catch (e) {
+    v.className = "validate bad";
+    v.textContent = "JSON 语法错误：" + e.message;
+    return false;
+  }
+}
+
+async function saveModal(name) {
+  if (!validateModal()) { toast("JSON 校验未通过，未保存", "err"); return; }
+  const clean = (name || "").trim().replace(/\.json$/i, "");
+  if (!clean) { toast("请填写配置名", "err"); return; }
+  try {
+    const data = await api(`/api/configs/upload?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(clean)}`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: $("modalText").value,
+    });
+    $("modal").classList.remove("open");
+    await reloadBrands();
+    S.configName = data.config.name;
+    $("configSelect").value = S.configName;
+    onConfigChange(true);
+    refreshPreview();
+    toast(`已保存 ${clean}.json`, "ok");
+  } catch (e) {
+    toast("保存失败：" + e.message, "err");
+  }
+}
+
+/* ------------------------------ 渲染 ------------------------------ */
+async function startRender() {
+  const v = currentVideo();
+  if (!v) { toast("请先选择视频", "err"); return; }
+  if (!S.configName) { toast("请先选择 ROI 配置", "err"); return; }
+  S.model = $("modelSelect").value;
+  if (!S.model) { toast("请先选择模型", "err"); return; }
+  const info = S.brands[S.brand];
+  const meta = info && info.configs.find((c) => c.name === S.configName);
+  if (frameMismatch(meta) && !confirm(
+      `ROI 画幅 ${meta.frame[0]}×${meta.frame[1]} 与视频 ${S.videoInfo.width}×${S.videoInfo.height} 不一致，\n` +
+      `继续可能得到假到位事件。仍要渲染吗？`)) return;
+  try {
+    const data = await api("/api/render", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        brand: S.brand, config: S.configName, model: S.model, video: v.id,
+        writeVideo: $("optVideo").checked, makePreview: $("optPreview").checked,
+      }),
+    });
+    S.job = data.job;
+    toast(`作业已入队 ${data.job.id}`, "ok");
+    showJob(data.job);
+    startPolling(data.job.id);
+    await reloadJobList();
+  } catch (e) {
+    toast("启动失败：" + e.message, "err");
+  }
+}
+
+function startPolling(jobId) {
+  stopPolling();
+  S.polling = setInterval(async () => {
+    try {
+      const data = await api("/api/job?id=" + encodeURIComponent(jobId));
+      S.job = data.job;
+      showJob(data.job);
+      if (["done", "failed"].includes(data.job.status)) {
+        stopPolling();
+        await reloadJobList();
+      }
+    } catch (e) {
+      stopPolling();
+    }
+  }, 1000);
+}
+
+function stopPolling() {
+  if (S.polling) clearInterval(S.polling);
+  S.polling = null;
+}
+
+function showJob(job) {
+  if (!job) return;
+  S.job = job;
+  const stageText = {
+    "queued": "排队中", "running": "渲染中", "done": "完成", "failed": "失败",
+  }[job.status] || job.status;
+  $("jobStage").textContent = stageText + (job.stage && job.stage !== stageText ? " · " + job.stage : "");
+  $("jobPct").textContent = (job.pct || 0).toFixed(0) + "%";
+  $("jobBar").classList.toggle("indet", job.status === "queued");
+  $("jobBar").querySelector("i").style.width = (job.pct || 0) + "%";
+  $("kvFrames").textContent = `${job.done || 0} / ${job.total || 0}`;
+  $("kvElapsed").textContent = (job.elapsed || 0) + "s";
+  $("kvEvents").textContent = job.eventTotal || 0;
+  $("kvJobId").textContent = job.id;
+  $("btnCancel").disabled = !["queued", "running"].includes(job.status);
+
+  if (job.log && (S.logOpen || job.status === "failed")) {
+    $("jobLog").style.display = "block";
+    $("jobLog").textContent = job.log;
+    $("jobLog").scrollTop = $("jobLog").scrollHeight;
+  }
+
+  if (job.status === "done") renderResult(job);
+  if (job.status === "failed") {
+    $("resultCard").style.display = "block";
+    $("resultHint").textContent = "失败";
+    $("playerWrap").innerHTML = `<div class="note" style="border-color:var(--err)">${esc(job.error || "渲染失败")}</div>`;
+    $("downloads").innerHTML = job.artifacts && job.artifacts.log
+      ? `<a href="${job.artifacts.log}" target="_blank">render.log</a>` : "";
+    $("eventBody").innerHTML = "";
+    $("resultNote").textContent = "失败原因见日志；常见原因：机位/ROI 与视频不匹配、模型输出格式不符。";
+  }
+}
+
+function renderResult(job) {
+  $("resultCard").style.display = "block";
+  const a = job.artifacts || {};
+  const arrive = { "PUSH_STEEL": 1, "ARRIVED": 1 };
+  $("resultHint").textContent =
+    `${job.brandLabel} · ${job.config} · ${job.videoName} · ${(job.summary && job.summary.frame_count) || 0} 帧`;
+
+  if (a.preview) {
+    $("playerWrap").innerHTML =
+      `<video controls loop muted playsinline preload="metadata" src="${a.preview}"></video>`;
+  } else if (a.video) {
+    $("playerWrap").innerHTML =
+      `<video controls loop muted playsinline preload="metadata" src="${a.video}"></video>
+       <div class="note">该 mp4 为 mp4v 编码，浏览器可能无法直接播放；可下载后用本地播放器查看，或勾选“生成 preview.webm”。</div>`;
+  } else {
+    $("playerWrap").innerHTML = `<div class="note">本次未输出标注视频（仅证据 JSON）。</div>`;
+  }
+
+  const links = [];
+  if (a.preview) links.push(`<a href="${a.preview}" download>preview.webm</a>`);
+  if (a.video) links.push(`<a href="${a.video}" download>annotated.mp4</a>`);
+  if (a.events) links.push(`<a href="${a.events}" download>events.json</a>`);
+  if (a.frames) links.push(`<a href="${a.frames}" download>frames.jsonl</a>`);
+  if (a.summary) links.push(`<a href="${a.summary}" download>summary.json</a>`);
+  if (a.log) links.push(`<a href="${a.log}" download>render.log</a>`);
+  $("downloads").innerHTML = links.join("");
+
+  const rows = (job.events || []).map((e) => {
+    const isArrive = arrive[e.event] ? true : e.arrive;
+    return `<tr><td>${e.t.toFixed(2)}s</td><td>${e.frame}</td><td>F${e.fluid}</td>
+      <td class="${isArrive ? "ev-arrive" : "ev-clear"}">${esc(e.event)}</td></tr>`;
+  });
+  $("eventBody").innerHTML = rows.join("") || '<tr><td colspan="4" style="color:var(--dim)">本次无状态跳变（未判到位/未退出）</td></tr>';
+
+  $("resultNote").innerHTML = `每帧明细见 frames.jsonl；跳变事件见 events.json。
+    渲染耗时 ${(job.summary && job.summary.elapsed_seconds) || "—"} s，fps ${(job.summary && job.summary.fps) || "—"}。`;
+}
+
+async function cancelJob() {
+  if (!S.job) return;
+  try {
+    await api("/api/job/cancel?id=" + encodeURIComponent(S.job.id), {method: "POST"});
+    toast("已请求取消");
+  } catch (e) { toast("取消失败：" + e.message, "err"); }
+}
+
+/* ------------------------------ 作业列表 ------------------------------ */
+function renderJobList(jobs) {
+  const box = $("jobList");
+  box.innerHTML = "";
+  if (!jobs || !jobs.length) {
+    box.innerHTML = '<div class="note" style="margin:0">还没有作业。</div>';
+    return;
+  }
+  jobs.forEach((job) => {
+    const el = document.createElement("div");
+    el.className = "jobitem";
+    el.dataset.status = job.status;
+    const label = {queued: "排队", running: "进行", done: "完成", failed: "失败"}[job.status] || job.status;
+    el.innerHTML = `<span class="dotm"></span>
+      <span>${esc(job.config)}<span style="color:var(--dim)"> · ${esc(job.brandLabel)} · ${esc(job.videoName || "")}</span></span>
+      <span class="meta">${label} ${job.status === "running" ? job.pct.toFixed(0) + "%" : ""}</span>`;
+    el.onclick = async () => {
+      try {
+        const data = await api("/api/job?id=" + encodeURIComponent(job.id));
+        showJob(data.job);
+        if (["queued", "running"].includes(data.job.status)) startPolling(data.job.id);
+        else stopPolling();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      } catch (e) { toast("读取作业失败：" + e.message, "err"); }
+    };
+    box.appendChild(el);
+  });
+}
+
+async function reloadJobList() {
+  try {
+    const data = await api("/api/state");
+    renderJobList(data.jobs || []);
+  } catch (e) { /* ignore */ }
+}
+
+/* ------------------------------ 事件绑定 ------------------------------ */
+function bind() {
+  document.querySelectorAll("#brandSeg button").forEach((btn) => {
+    btn.onclick = async () => {
+      await switchBrand(btn.dataset.brandId, false);
+      await refreshPreview();
+    };
+  });
+
+  const drop = $("drop");
+  drop.onclick = () => $("fileVideo").click();
+  $("fileVideo").onchange = (e) => handleVideoFile(e.target.files[0]);
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => {
+    e.preventDefault(); drop.classList.add("over");
+  }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => {
+    e.preventDefault(); drop.classList.remove("over");
+  }));
+  drop.addEventListener("drop", (e) => {
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleVideoFile(file);
+  });
+
+  $("videoSelect").onchange = (e) => selectVideo(e.target.value);
+  $("configSelect").onchange = () => onConfigChange(false);
+  $("modelSelect").onchange = (e) => { S.model = e.target.value; };
+
+  $("btnRefresh").onclick = async () => { await reloadBrands(); await refreshPreview(); toast("已重新扫描配置"); };
+  $("btnUploadCfg").onclick = () => $("fileCfg").click();
+  $("fileCfg").onchange = (e) => handleConfigFile(e.target.files[0]);
+  $("btnEditCfg").onclick = openEditor;
+  $("btnDownloadCfg").onclick = () => {
+    if (!S.configName) return;
+    const a = document.createElement("a");
+    a.href = `/api/config?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(S.configName)}`;
+    window.open(a.href, "_blank");
+  };
+  $("btnDeleteCfg").onclick = async () => {
+    if (!S.configName) return;
+    if (!confirm(`确认从配置库删除 ${S.configName}.json ？（会备份到 configs/_history）`)) return;
+    try {
+      await api(`/api/configs/delete?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(S.configName)}`, {method: "POST"});
+      await reloadBrands();
+      toast("已删除（有备份）", "ok");
+    } catch (e) { toast("删除失败：" + e.message, "err"); }
+  };
+
+  $("btnUploadModel").onclick = () => $("fileModel").click();
+  $("fileModel").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    toast("模型上传中…");
+    try {
+      const data = await uploadWithProgress(
+        `/api/models/upload?brand=${encodeURIComponent(S.brand)}&name=${encodeURIComponent(file.name)}`, file);
+      await reloadBrands();
+      $("modelSelect").value = data.name;
+      S.model = data.name;
+      toast("模型已上传", "ok");
+    } catch (err) { toast("模型上传失败：" + err.message, "err"); }
+    finally { $("fileModel").value = ""; }
+  };
+
+  $("btnRender").onclick = startRender;
+  $("btnCancel").onclick = cancelJob;
+  $("btnOpenLog").onclick = async () => {
+    S.logOpen = !S.logOpen;
+    const pre = $("jobLog");
+    pre.style.display = S.logOpen ? "block" : "none";
+    if (S.logOpen && S.job) {
+      try {
+        const data = await api("/api/job?id=" + encodeURIComponent(S.job.id));
+        pre.textContent = data.job.log || "（暂无输出）";
+        pre.scrollTop = pre.scrollHeight;
+      } catch (e) { pre.textContent = "读取日志失败：" + e.message; }
+    }
+  };
+
+  $("modalClose").onclick = () => $("modal").classList.remove("open");
+  $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("modal").classList.remove("open"); });
+  $("modalText").addEventListener("input", validateModal);
+  $("modalFormat").onclick = () => {
+    try {
+      $("modalText").value = JSON.stringify(JSON.parse($("modalText").value), null, 2);
+      validateModal();
+    } catch (e) { toast("JSON 语法错误，无法格式化", "err"); }
+  };
+  $("modalSave").onclick = () => saveModal($("modalName").value);
+  $("modalSaveAs").onclick = () => {
+    const name = prompt("新配置名（不含 .json）", ($("modalName").value || "config") + "_copy");
+    if (name) saveModal(name);
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") $("modal").classList.remove("open");
+    if ((e.ctrlKey || e.metaKey) && e.key === "s" && $("modal").classList.contains("open")) {
+      e.preventDefault(); saveModal($("modalName").value);
+    }
+  });
+}
+
+/* ------------------------------ 启动 ------------------------------ */
+(async function init() {
+  bind();
+  try {
+    await loadState(false);
+    // 只自动选中与本品牌同名的视频，避免跨品牌误选触发画幅告警
+    const hint = S.brand === "jianbang" ? /建邦|jianbang/i : /镔鑫|binxin/i;
+    const hit = S.videos.find((v) => hint.test(v.name));
+    if (hit) {
+      S.videoId = hit.id;
+      $("videoSelect").value = hit.id;
+      await selectVideo(hit.id);
+    } else {
+      renderVideoMeta();
+      updateRenderNote();
+    }
+    refreshPreview();
+  } catch (e) {
+    toast("初始化失败：" + e.message, "err");
+    $("srvState").textContent = "服务未就绪";
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+{
+    "success": true,
+    "code": "0",
+    "message": "请求成功",
+    "traceId": null,
+    "possibleReason": null,
+    "suggestMeasure": null,
+    "data": {
+        "id": 1729,
+        "renderStreamUrl": null,
+        "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+        "inferMode": "CONTINUOUS",
+        "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+        "cameraCombinationId": null,
+        "algoAppType": "SINGLECAMERA",
+        "cameraId": "fad41fc6607934580a52f13665dd91f1",
+        "algorithmType": "VISION",
+        "algorithmParamList": [
+            {
+                "id": null,
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+                "embedId": null,
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "fluid_str",
+                "desc": "",
+                "value": "1,2,3",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+                "embedId": null,
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "overlap_ratio",
+                "desc": "",
+                "value": "0.75",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+                "embedId": null,
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "conf",
+                "desc": "",
+                "value": "0.6",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+                "embedId": null,
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "m_in_place_count_th",
+                "desc": "",
+                "value": "5",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+                "embedId": null,
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "m_tapping_count_th",
+                "desc": "",
+                "value": "3",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "versionId": "16ddccac60f25ebb3d79a30a94c1423a",
+                "embedId": null,
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "camera_name",
+                "desc": "",
+                "value": "5qh_left",
+                "gmtCreate": null,
+                "gmtModify": null
+            }
+        ],
+        "renderFps": 4,
+        "renderTime": 1.0,
+        "algorithmName": null,
+        "algorithmParamPOList": [
+            {
+                "id": null,
+                "name": "fluid_str",
+                "value": "1,2,3",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "overlap_ratio",
+                "value": "0.75",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "conf",
+                "value": "0.6",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "m_in_place_count_th",
+                "value": "5",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "m_tapping_count_th",
+                "value": "3",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "camera_name",
+                "value": "5qh_left",
+                "desc": ""
+            }
+        ],
+        "roiInfoVOList": [
+            {
+                "id": null,
+                "name": "roi_1",
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "shapeType": "POLYGON",
+                "location": [
+                    453,
+                    651,
+                    739,
+                    883,
+                    1160,
+                    1192,
+                    1583,
+                    1421,
+                    2097,
+                    1425,
+                    795,
+                    776,
+                    532,
+                    621,
+                    544,
+                    625
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "roi_2",
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "shapeType": "POLYGON",
+                "location": [
+                    509,
+                    597,
+                    1376,
+                    1019,
+                    2515,
+                    1384,
+                    2539,
+                    1211,
+                    1144,
+                    781,
+                    581,
+                    584,
+                    581,
+                    584
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "roi_3",
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "shapeType": "POLYGON",
+                "location": [
+                    2544,
+                    1204,
+                    829,
+                    661,
+                    603,
+                    589,
+                    653,
+                    571,
+                    952,
+                    643,
+                    1512,
+                    789,
+                    1971,
+                    909,
+                    2551,
+                    1065
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_1",
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "shapeType": "LINE",
+                "location": [
+                    964,
+                    1056,
+                    1148,
+                    960
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_2",
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "shapeType": "LINE",
+                "location": [
+                    1432,
+                    1036,
+                    1588,
+                    924
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_3",
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "3d1df6d42cf91e21772316d95fbaabe5",
+                "shapeType": "LINE",
+                "location": [
+                    1704,
+                    936,
+                    1832,
+                    872
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            }
+        ],
+        "preprocessRoiInfoVOList": [],
+        "renderConfig": [
+            {
+                "cameraId": "fad41fc6607934580a52f13665dd91f1",
+                "renderHeight": null,
+                "renderWidth": null,
+                "renderMps": 4,
+                "renderIFrameInterval": 20,
+                "renderQuality": "LOW",
+                "renderStreamResolution": 720,
+                "isRenderOpen": 0,
+                "isPreprocessOpen": 0,
+                "fontList": [],
+                "renderStreamUrl": ""
+            }
+        ]
+    },
+    "error": null
+}

@@ -1,0 +1,19 @@
+# 运行时产物：渲染结果 / 上传缓存 / 手工放入的视频
+outputs/
+uploads/
+videos/*.mp4
+videos/*.avi
+videos/*.mov
+videos/*.mkv
+
+# ROI 配置的自动备份
+configs/_history/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini

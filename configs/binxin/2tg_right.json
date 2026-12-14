@@ -1,0 +1,503 @@
+{
+    "success": true,
+    "code": "0",
+    "message": "请求成功",
+    "traceId": null,
+    "possibleReason": null,
+    "suggestMeasure": null,
+    "data": {
+        "id": 1746,
+        "renderStreamUrl": null,
+        "versionId": "65215a9c877053f9a7371d0da61f0624",
+        "inferMode": "CONTINUOUS",
+        "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+        "cameraCombinationId": null,
+        "algoAppType": "SINGLECAMERA",
+        "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+        "algorithmType": "VISION",
+        "algorithmParamList": [
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "fluid_str",
+                "desc": "",
+                "value": "5,6,7,8",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "overlap_ratio_th",
+                "desc": "",
+                "value": "0.8",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "conf",
+                "desc": "",
+                "value": "0.7",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "m_place_count_th",
+                "desc": "钢坯到位的连续累计帧数阈值",
+                "value": "6",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "alarm_decay_step",
+                "desc": "已确认到位后，单帧未检测到钢坯时的到位计数衰减步长",
+                "value": "1",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "global_overlap_threshold",
+                "desc": "钢坯 mask 位于全局 roi 内的面积占比过滤阈值",
+                "value": "0.8",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "min_steel_area",
+                "desc": "钢坯 mask 最小像素面积，小于该值时过滤；设置为 0 表示不启用面积过滤",
+                "value": "0",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "push_start_hold_frames",
+                "desc": "检测到推钢开始后,pushStart 信号持续输出的帧数",
+                "value": "3",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "push_lock_frames",
+                "desc": "一次推钢周期的最大锁定帧数，超时仍未判出方向时输出 TIMEOUT",
+                "value": "30",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "push_cleared_th",
+                "desc": "推钢锁定期间连续无钢达到该帧数后，确认现场已清场",
+                "value": "4",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "direction_hold_frames",
+                "desc": "LEFT、RIGHT 或 TIMEOUT 方向结果持续输出的帧数",
+                "value": "5",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "exit_edge_margin",
+                "desc": "方向判定时钢坯外接框距全局 roi 左右出口边缘的最大像素距离",
+                "value": "300",
+                "gmtCreate": null,
+                "gmtModify": null
+            },
+            {
+                "id": null,
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "versionId": "65215a9c877053f9a7371d0da61f0624",
+                "embedId": null,
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "cameraCombinationId": null,
+                "cameraCalibrationId": null,
+                "algoAppType": null,
+                "name": "camera_name",
+                "desc": "",
+                "value": "2tg_right",
+                "gmtCreate": null,
+                "gmtModify": null
+            }
+        ],
+        "renderFps": 4,
+        "renderTime": 1.0,
+        "algorithmName": null,
+        "algorithmParamPOList": [
+            {
+                "id": null,
+                "name": "fluid_str",
+                "value": "5,6,7,8",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "overlap_ratio_th",
+                "value": "0.8",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "conf",
+                "value": "0.7",
+                "desc": ""
+            },
+            {
+                "id": null,
+                "name": "m_place_count_th",
+                "value": "6",
+                "desc": "钢坯到位的连续累计帧数阈值"
+            },
+            {
+                "id": null,
+                "name": "alarm_decay_step",
+                "value": "1",
+                "desc": "已确认到位后，单帧未检测到钢坯时的到位计数衰减步长"
+            },
+            {
+                "id": null,
+                "name": "global_overlap_threshold",
+                "value": "0.8",
+                "desc": "钢坯 mask 位于全局 roi 内的面积占比过滤阈值"
+            },
+            {
+                "id": null,
+                "name": "min_steel_area",
+                "value": "0",
+                "desc": "钢坯 mask 最小像素面积，小于该值时过滤；设置为 0 表示不启用面积过滤"
+            },
+            {
+                "id": null,
+                "name": "push_start_hold_frames",
+                "value": "3",
+                "desc": "检测到推钢开始后,pushStart 信号持续输出的帧数"
+            },
+            {
+                "id": null,
+                "name": "push_lock_frames",
+                "value": "30",
+                "desc": "一次推钢周期的最大锁定帧数，超时仍未判出方向时输出 TIMEOUT"
+            },
+            {
+                "id": null,
+                "name": "push_cleared_th",
+                "value": "4",
+                "desc": "推钢锁定期间连续无钢达到该帧数后，确认现场已清场"
+            },
+            {
+                "id": null,
+                "name": "direction_hold_frames",
+                "value": "5",
+                "desc": "LEFT、RIGHT 或 TIMEOUT 方向结果持续输出的帧数"
+            },
+            {
+                "id": null,
+                "name": "exit_edge_margin",
+                "value": "300",
+                "desc": "方向判定时钢坯外接框距全局 roi 左右出口边缘的最大像素距离"
+            },
+            {
+                "id": null,
+                "name": "camera_name",
+                "value": "2tg_right",
+                "desc": ""
+            }
+        ],
+        "roiInfoVOList": [
+            {
+                "id": null,
+                "name": "roi_5",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "POLYGON",
+                "location": [
+                    808, 725,
+                    3, 858,
+                    8, 1197,
+                    203, 1143,
+                    773, 839,
+                    976, 743,
+                    989, 722,
+                    885, 706,
+                    885, 706
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "roi_6",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "POLYGON",
+                "location": [
+                    995, 727,
+                    768, 834,
+                    381, 1031,
+                    21, 1183,
+                    16, 1426,
+                    707, 1434,
+                    851, 1322,
+                    1005, 1023,
+                    1096, 861,
+                    1144, 773,
+                    1157, 738,
+                    1157, 722,
+                    1021, 709,
+                    1021, 709
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "roi_7",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "POLYGON",
+                "location": [
+                    1160, 727,
+                    1256, 1055,
+                    1453, 1431,
+                    2136, 1431,
+                    2104, 1202,
+                    1907, 1058,
+                    1683, 938,
+                    1571, 885,
+                    1285, 730,
+                    1285, 730
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "roi_8",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "POLYGON",
+                "location": [
+                    1301, 727,
+                    1664, 925,
+                    2123, 1178,
+                    2285, 1407,
+                    2547, 1434,
+                    2560, 997,
+                    2215, 903,
+                    1963, 843,
+                    1705, 769,
+                    1448, 719,
+                    1456, 703
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_5",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "LINE",
+                "location": [
+                    312, 812,
+                    716, 840
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_6",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "LINE",
+                "location": [
+                    656, 900,
+                    1036, 924
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_7",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "LINE",
+                "location": [
+                    1212, 936,
+                    1660, 932
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "line_8",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "LINE",
+                "location": [
+                    1696, 940,
+                    2216, 900
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            },
+            {
+                "id": null,
+                "name": "roi",
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "lineColor": "[0,255,0,1]",
+                "algorithmId": "d4804060aa08b52e07434f3eb941cf53",
+                "shapeType": "POLYGON",
+                "location": [
+                    880, 700,
+                    8, 848,
+                    8, 1436,
+                    2552, 1428,
+                    2556, 980,
+                    1480, 708,
+                    1168, 720
+                ],
+                "ifActivated": 1,
+                "streamType": null,
+                "intersectionRatio": 0.0,
+                "presetId": ""
+            }
+        ],
+        "preprocessRoiInfoVOList": [],
+        "renderConfig": [
+            {
+                "cameraId": "81d84d9bc84bafc8b6c3201271fcc20d",
+                "renderHeight": null,
+                "renderWidth": null,
+                "renderMps": 4,
+                "renderIFrameInterval": 20,
+                "renderQuality": "LOW",
+                "renderStreamResolution": 720,
+                "isRenderOpen": 0,
+                "isPreprocessOpen": 0,
+                "fontList": [],
+                "renderStreamUrl": ""
+            }
+        ]
+    },
+    "error": null
+}
